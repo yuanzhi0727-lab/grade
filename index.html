@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>個人成績查詢系統</title>
+  <title>個人成績查詢系統 - 入口首頁</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -13,10 +13,9 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e40af;
     }
     * {
       box-sizing: border-box;
@@ -30,566 +29,117 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      align-items: flex-start;
+      align-items: center;
     }
-
-    /* 登入與改密碼容器 */
-    .auth-container {
+    .portal-container {
       width: 100%;
-      max-width: 440px;
+      max-width: 520px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 36px 28px;
+      padding: 40px 32px;
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-      margin-top: 40px;
-    }
-
-    /* 查詢結果儀表板容器（電腦寬版） */
-    .dashboard-container {
-      width: 100%;
-      max-width: 960px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 32px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 22px;
       text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
       letter-spacing: 0.5px;
     }
     .subtitle {
-      margin: 0 0 26px;
-      font-size: 14px;
+      margin: 0 0 28px;
+      font-size: 15px;
       color: var(--muted);
-      text-align: center;
     }
-    .form-group { margin-bottom: 16px; }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
+    .info-box {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+      text-align: left;
     }
-    input {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    button {
-      padding: 11px 18px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn-full { width: 100%; }
-    button:hover { background: var(--primary-hover); }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      font-size: 14px;
-    }
-    .btn-outline:hover { background: #f8fafc; }
-
-    .msg {
-      margin-top: 14px;
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      display: none;
-    }
-    .msg.error { background: #fee2e2; color: var(--danger); display: block; }
-    .msg.success { background: #dcfce7; color: var(--success); display: block; }
-    .msg.warning { background: var(--warn-bg); color: var(--warn-text); display: block; }
-    .hidden { display: none !important; }
-    .links { text-align: center; margin-top: 18px; font-size: 14px; }
-    .links a { color: var(--primary); text-decoration: none; cursor: pointer; font-weight: 500; }
-    .links a:hover { text-decoration: underline; }
-
-    /* 儀表板頂部橫幅 */
-    .dash-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-    .dash-title-area h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      color: var(--text);
-    }
-    .profile-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .profile-tag {
-      background: #f1f5f9;
-      color: #334155;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 14px;
-    }
-    .profile-tag strong { color: var(--text); }
-    .header-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    /* 頁籤列 */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-    }
-    .tab-btn {
-      padding: 10px 20px;
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-bottom: 2px solid transparent;
-      border-radius: 0;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn:hover { background: transparent; color: var(--text); }
-    .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
-
-    /* 分類區塊 */
-    .group-section {
-      margin-bottom: 24px;
-    }
-    .group-section:last-child {
-      margin-bottom: 0;
-    }
-    .group-title {
+    .info-title {
       font-size: 14px;
       font-weight: 700;
-      margin: 0 0 12px;
-      display: inline-flex;
+      color: var(--info-text);
+      margin-bottom: 10px;
+      display: flex;
       align-items: center;
-      gap: 8px;
-      color: #334155;
+      gap: 6px;
     }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
+    .info-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #1e3a8a;
+      font-size: 15px;
+      line-height: 1.8;
     }
-    .dot-regular { background: #64748b; }
-    .dot-exam { background: #2563eb; }
-    .dot-workbook { background: #059669; }
-    .dot-handwrite { background: #7c3aed; }
-    .dot-summary { background: #d97706; }
-
-    /* 成績卡片網格 */
-    .grade-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-      gap: 14px;
+    .info-list strong {
+      color: #0f172a;
     }
-    .grade-card {
-      border-radius: 12px;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      transition: transform 0.12s, box-shadow 0.12s;
+    .link-btn {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.12s;
+      margin-bottom: 12px;
     }
-    .grade-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    .link-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
     }
-
-    /* 不同類別的卡片配色 */
-    .card-regular {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-    }
-    .card-exam {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-    }
-    .card-exam .grade-label { color: #1e40af; }
-
-    .card-workbook {
-      background: #ecfdf5;
-      border-color: #a7f3d0;
-    }
-    .card-workbook .grade-label { color: #065f46; }
-
-    .card-handwrite {
-      background: #f5f3ff;
-      border-color: #ddd6fe;
-    }
-    .card-handwrite .grade-label { color: #5b21b6; }
-
-    .card-summary {
-      background: #fffbeb;
-      border-color: #fde68a;
-      border-width: 1.5px;
-    }
-    .card-summary .grade-label { color: #92400e; font-weight: 600; }
-
-    .grade-label {
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
+      line-height: 1.6;
     }
-    .grade-value {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .grade-value.empty {
-      color: #94a3b8;
-      font-weight: 500;
-      font-size: 18px;
-    }
-    .grade-value.low-score {
-      color: var(--danger);
-    }
-
-    /* 底部總結區塊（作業成績與繳交次數） */
-    .summary-bar {
-      padding-top: 20px;
-      border-top: 1px dashed #cbd5e1;
-    }
-    .summary-bar .grade-grid {
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    }
-
-    @media (max-width: 600px) {
-      body { padding: 14px; }
-      .dashboard-container { padding: 20px 16px; }
-      .grade-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .summary-bar .grade-grid { grid-template-columns: repeat(2, 1fr); }
-      .header-actions { width: 100%; }
-      .header-actions button { flex: 1; }
+    @media (max-width: 480px) {
+      .portal-container {
+        padding: 32px 22px;
+      }
     }
   </style>
 </head>
 <body>
+  <div class="portal-container">
+    <div class="badge">115-1 學期成績系統</div>
+    <h1>個人成績查詢入口</h1>
+    <p class="subtitle">請先閱讀下方登入說明，再點擊按鈕進入查詢</p>
 
-  <!-- 畫面 1：登入 -->
-  <div id="loginView" class="auth-container">
-    <h1>個人成績查詢系統</h1>
-    <p class="subtitle">輸入學號與密碼查詢考試及作業成績</p>
-
-    <div class="form-group">
-      <label for="account">學號</label>
-      <input type="text" id="account" placeholder="請輸入學號" autocomplete="username" />
-    </div>
-    <div class="form-group">
-      <label for="password">密碼</label>
-      <input type="password" id="password" placeholder="請輸入密碼（預設為學號）" autocomplete="current-password" />
-    </div>
-    <button id="loginBtn" class="btn-full" onclick="login()">查詢成績</button>
-    <div id="loginMsg" class="msg"></div>
-    <div class="links">
-      <a onclick="showView('changePwView')">修改密碼</a>
-    </div>
-  </div>
-
-  <!-- 畫面 2：寬版成績儀表板 -->
-  <div id="resultView" class="dashboard-container hidden">
-    <div id="defaultPwWarning" class="msg warning hidden" style="margin-top:0; margin-bottom:18px;">
-      您目前仍在使用預設密碼，建議點擊右上角「修改密碼」以保護個人成績隱私。
+    <div class="info-box">
+      <div class="info-title">登入方式說明</div>
+      <ul class="info-list">
+        <li><strong>帳號：</strong>學號</li>
+        <li><strong>密碼：</strong>自訂（第一次是學號）</li>
+      </ul>
     </div>
 
-    <div class="dash-header">
-      <div class="dash-title-area">
-        <h2>個人成績總覽</h2>
-        <div id="profileTags" class="profile-tags"></div>
-      </div>
-      <div class="header-actions">
-        <button class="btn-outline" onclick="showChangePwFromResult()">修改密碼</button>
-        <button class="btn-outline" onclick="logout()">登出</button>
-      </div>
-    </div>
+    <a href="115-1_grade.html" class="link-btn">進入成績查詢系統</a>
 
-    <div id="tabsBar" class="tabs"></div>
-    <div id="gradeContent"></div>
-  </div>
-
-  <!-- 畫面 3：修改密碼 -->
-  <div id="changePwView" class="auth-container hidden">
-    <h1>修改登入密碼</h1>
-    <p class="subtitle">請驗證舊密碼後設定新密碼</p>
-
-    <div class="form-group">
-      <label for="cpAccount">學號</label>
-      <input type="text" id="cpAccount" placeholder="請輸入學號" />
-    </div>
-    <div class="form-group">
-      <label for="oldPassword">舊密碼</label>
-      <input type="password" id="oldPassword" placeholder="請輸入目前的密碼" />
-    </div>
-    <div class="form-group">
-      <label for="newPassword">新密碼（至少 4 碼）</label>
-      <input type="password" id="newPassword" placeholder="請設定新密碼" />
-    </div>
-    <div class="form-group">
-      <label for="confirmPassword">確認新密碼</label>
-      <input type="password" id="confirmPassword" placeholder="請再輸入一次新密碼" />
-    </div>
-    <button id="cpBtn" class="btn-full" onclick="changePassword()">確認修改</button>
-    <div id="cpMsg" class="msg"></div>
-    <div class="links">
-      <a onclick="showView('loginView')">返回登入</a>
+    <div class="footer-note">
+      首次登入後，建議立即使用系統內的「修改密碼」功能更新密碼，以保護個人成績隱私。<br />
+      若忘記自訂密碼，請聯繫任課老師協助重設。
     </div>
   </div>
-
-  <script>
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwIzrFxRaGEKkLBvBaf9Dls3hfPVJsm10DPLCf6yqWhMBR83lfp1ffjOF_4R3s8XATZ/exec';
-
-    let currentSections = [];
-
-    function showView(viewId) {
-      ['loginView', 'resultView', 'changePwView'].forEach(id => {
-        document.getElementById(id).classList.toggle('hidden', id !== viewId);
-      });
-      clearMessages();
-    }
-
-    function clearMessages() {
-      ['loginMsg', 'cpMsg'].forEach(id => {
-        const el = document.getElementById(id);
-        el.className = 'msg';
-        el.textContent = '';
-      });
-    }
-
-    function showMsg(elId, text, type) {
-      const el = document.getElementById(elId);
-      el.textContent = text;
-      el.className = 'msg ' + type;
-    }
-
-    async function callGAS(payload) {
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      return await res.json();
-    }
-
-    async function login() {
-      const account = document.getElementById('account').value.trim();
-      const password = document.getElementById('password').value.trim();
-      const btn = document.getElementById('loginBtn');
-
-      if (!account || !password) {
-        showMsg('loginMsg', '請輸入學號與密碼。', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = '查詢中...';
-      clearMessages();
-
-      try {
-        const result = await callGAS({ action: 'login', account, password });
-        if (!result.success) {
-          showMsg('loginMsg', result.message, 'error');
-          return;
-        }
-
-        // 渲染頂部個人資訊標籤
-        const p = result.profile;
-        const tags = [];
-        if (p.className) tags.push(`<div class="profile-tag">班級 <strong>${p.className}</strong></div>`);
-        tags.push(`<div class="profile-tag">學號 <strong>${p.id}</strong></div>`);
-        if (p.seat) tags.push(`<div class="profile-tag">座號 <strong>${p.seat}</strong></div>`);
-        if (p.name) tags.push(`<div class="profile-tag">姓名 <strong>${p.name}</strong></div>`);
-        document.getElementById('profileTags').innerHTML = tags.join('');
-
-        // 渲染頁籤
-        currentSections = result.sections;
-        const tabsBar = document.getElementById('tabsBar');
-        tabsBar.innerHTML = '';
-        currentSections.forEach((sec, idx) => {
-          const t = document.createElement('button');
-          t.className = 'tab-btn' + (idx === 0 ? ' active' : '');
-          t.textContent = sec.title;
-          t.onclick = () => selectTab(idx);
-          tabsBar.appendChild(t);
-        });
-
-        selectTab(0);
-        document.getElementById('defaultPwWarning').classList.toggle('hidden', !result.isDefaultPassword);
-        showView('resultView');
-      } catch (err) {
-        showMsg('loginMsg', '連線失敗，請檢查網路或 GAS 網址是否正確。', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '查詢成績';
-      }
-    }
-
-    // 建立單張卡片 HTML
-    function createCardHTML(item, cardClass, checkLowScore = true) {
-      let valClass = 'grade-value';
-      if (item.value === '-' || item.value === '') {
-        valClass += ' empty';
-      } else if (checkLowScore) {
-        const num = Number(item.value);
-        if (!isNaN(num) && item.value.trim() !== '' && num < 60 && !item.label.includes('次數')) {
-          valClass += ' low-score';
-        }
-      }
-      return `
-        <div class="grade-card ${cardClass}">
-          <div class="grade-label">${item.label}</div>
-          <div class="${valClass}">${item.value}</div>
-        </div>
-      `;
-    }
-
-    // 建立一個分類區塊 HTML
-    function createGroupHTML(title, dotClass, items, cardClass, extraClass = '', checkLowScore = true) {
-      if (!items.length) return '';
-      const cards = items.map(item => createCardHTML(item, cardClass, checkLowScore)).join('');
-      return `
-        <div class="group-section ${extraClass}">
-          <div class="group-title"><span class="dot ${dotClass}"></span>${title}</div>
-          <div class="grade-grid">${cards}</div>
-        </div>
-      `;
-    }
-
-    function selectTab(index) {
-      document.querySelectorAll('.tab-btn').forEach((b, i) => {
-        b.classList.toggle('active', i === index);
-      });
-
-      const section = currentSections[index];
-      const container = document.getElementById('gradeContent');
-      const isHomeworkTab = section.title.includes('作業');
-
-      if (!isHomeworkTab) {
-        // 一般成績頁籤：區分「平時考成績」與「段考成績」
-        const regularItems = [];
-        const examItems = [];
-
-        section.items.forEach(item => {
-          const isMajorExam = /^(一段|二段|三段)$/.test(item.label.trim());
-          if (isMajorExam) {
-            examItems.push(item);
-          } else {
-            regularItems.push(item);
-          }
-        });
-
-        container.innerHTML =
-          createGroupHTML('平時考與其他考試', 'dot-regular', regularItems, 'card-regular') +
-          createGroupHTML('段考成績', 'dot-exam', examItems, 'card-exam');
-      } else {
-        // 作業成績頁籤：區分「習作」、「手寫題」、「總結（繳交次數、作業成績）」
-        const workbookItems = [];
-        const handwriteItems = [];
-        const summaryItems = [];
-
-        section.items.forEach(item => {
-          const label = item.label.trim();
-          if (label.includes('繳交次數') || label.includes('作業成績')) {
-            summaryItems.push(item);
-          } else if (label.includes('10題') || label.includes('手寫')) {
-            handwriteItems.push(item);
-          } else {
-            workbookItems.push(item);
-          }
-        });
-
-        container.innerHTML =
-          createGroupHTML('習作', 'dot-workbook', workbookItems, 'card-workbook') +
-          createGroupHTML('手寫題（段考10題）', 'dot-handwrite', handwriteItems, 'card-handwrite') +
-          createGroupHTML('作業統計與總成績', 'dot-summary', summaryItems, 'card-summary', 'summary-bar', true);
-      }
-    }
-
-    function showChangePwFromResult() {
-      document.getElementById('cpAccount').value = document.getElementById('account').value.trim();
-      showView('changePwView');
-    }
-
-    async function changePassword() {
-      const account = document.getElementById('cpAccount').value.trim();
-      const oldPassword = document.getElementById('oldPassword').value.trim();
-      const newPassword = document.getElementById('newPassword').value.trim();
-      const confirmPassword = document.getElementById('confirmPassword').value.trim();
-      const btn = document.getElementById('cpBtn');
-
-      if (!account || !oldPassword || !newPassword || !confirmPassword) {
-        showMsg('cpMsg', '所有欄位皆為必填。', 'error');
-        return;
-      }
-      if (newPassword !== confirmPassword) {
-        showMsg('cpMsg', '兩次輸入的新密碼不一致。', 'error');
-        return;
-      }
-      if (newPassword.length < 4) {
-        showMsg('cpMsg', '新密碼長度請至少 4 個字元。', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = '修改中...';
-      clearMessages();
-
-      try {
-        const result = await callGAS({ action: 'changePassword', account, oldPassword, newPassword });
-        if (result.success) {
-          showMsg('cpMsg', result.message, 'success');
-          document.getElementById('oldPassword').value = '';
-          document.getElementById('newPassword').value = '';
-          document.getElementById('confirmPassword').value = '';
-        } else {
-          showMsg('cpMsg', result.message, 'error');
-        }
-      } catch (err) {
-        showMsg('cpMsg', '連線失敗，請稍後再試。', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '確認修改';
-      }
-    }
-
-    function logout() {
-      document.getElementById('password').value = '';
-      showView('loginView');
-    }
-  </script>
 </body>
 </html>
